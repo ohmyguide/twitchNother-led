@@ -61,6 +61,12 @@
     <p style="margin:3px 0;color:#cee0e9;font-size:13px">Новый редактор: размер сценариев, реально свободное место для видео, загрузка MP4/WebM → LED 32×8, USB-передача. Рабочая v6.2 не затронута.</p></div>
     <a href="./logic-v63.html" class="btn" style="text-decoration:none">Попробовать v6.3 ↗</a>
   </section>
+  <section style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border:1px solid #337c75;background:#102d32;border-radius:14px;padding:14px 20px;margin:12px 0">
+    <div><strong style="color:#9df2d5">LILYGO T-Energy S3 · 16 МБ</strong>
+    <p style="margin:3px 0;color:#cee0e9;font-size:13px">Logic 6.3 · S3.1 · Показания платы и тест матрицы</p></div>
+    <div class="row"><a href="./updater-s3.html" class="btn" style="text-decoration:none">Установить на S3</a>
+    <a href="./logic-s3.html" class="btn" style="text-decoration:none">Конструктор S3</a></div>
+  </section>
   <section class="hero">
     <div><div class="eyebrow">Конструктор · v5.5</div><h2>Создай свою бегущую строку</h2><p>Чередуй счётчики Twitch, сегодняшнюю дату и собственные надписи. Соединяй соседние элементы в одну бегущую строку, меняй их порядок и скорость. Сохраняй сценарий на ESP32 прямо из браузера.</p></div>
     <div class="led-box"><p class="led-label">Дисплей · 8 × 32</p><div id="ledGrid" class="led-grid" aria-label="Анимированный предпросмотр сценария на светодиодной матрице"></div><p class="led-caption">Анимированный предпросмотр · приближённый шрифт</p></div>
@@ -204,7 +210,7 @@
           <p class="muted">Новый мастер обновления использует <strong>esptool-js</strong> и обновляет только приложение. Перед записью проверяет ESP32, Flash 4 МБ, загрузчик и раздел приложения, а после — контрольную сумму. Команды полной очистки Flash нет.</p>
           <div class="note warning"><strong>Важно:</strong> сперва сохрани сценарий в JSON во вкладке «Конструктор». Закрой монитор порта и отключи ESP32 в разделе «Устройство». Не отключай USB во время записи. Работает только с классической ESP32 Dev Module, 4 МБ, с разметкой по умолчанию.</div>
           <div class="row"><a class="btn primary" href="updater-v55.html">Обновить ESP32 до v5.5 · PIXEL</a><a class="btn ghost" href="updater-v54.html">Предыдущая v5.4</a><a class="btn ghost" href="updater.html">Проверенный мастер v5.3</a><a class="btn ghost" href="source/Twitch_LED_Builder_ESP32_v5_5.ino" download>Скачать v5.5 для Arduino IDE</a></div>
-          <p class="help">Обновление v5.5 рассчитано на классическую ESP32 с Flash 4 МБ, как твой текущий рабочий образец. Перед записью сверяется контрольная сумма таблицы разделов. Ранее испытанная v5.3 остаётся доступна отдельно. Для заказанной ESP32-S3 этот установщик НЕ предназначен.</p>
+          <p class="help">Обновление v5.5 рассчитано на классическую ESP32 с Flash 4 МБ, как твой текущий рабочий образец. Перед записью сверяется контрольная сумма таблицы разделов. Ранее испытанная v5.3 остаётся доступна отдельно. Для LILYGO T-Energy S3 есть <a href="./updater-s3.html" class="small-link">отдельный установщик</a>.</p>
         </section>
       </div>
       <div id="tab-journal" class="tab stack" hidden>

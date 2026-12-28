@@ -1,6 +1,62 @@
+# Twitch LED Logic для LILYGO T-Energy S3
+
+**[Установить через USB](https://ohmyguide.github.io/twitchNother-led/updater-s3.html)** · **[Открыть конструктор S3](https://ohmyguide.github.io/twitchNother-led/logic-s3.html)** · [Скачать скетч Arduino](firmware/s3-1/Twitch_LED_S3.zip) · [Код](source/Twitch_LED_S3)
+
+Сборка **6.3-S3.1** для ESP32-S3-R8 с Flash 16 МБ, OPI PSRAM 8 МБ и матрицей FC‑16 на четырёх MAX7219. На физической плате пока не проверена. Для классической ESP32 4 МБ рабочей остаётся [v6.2](logic-v62.html). Образы прошивок у плат разные.
+
+## Первый запуск
+
+1. Открой установщик S3 в Chrome или Edge на компьютере. Подключи плату кабелем USB‑C с передачей данных. На этом этапе хватит одной платы. Закрой монитор COM-порта.
+2. Нажми «Найти плату». Если нет связи, зажми BOOT, нажми и отпусти RESET, отпусти BOOT. Выбери ручной режим. Мастер проверяет ESP32-S3, параметры памяти и состояние защиты. По USB марку самой платы установить нельзя. Сверь надпись LILYGO T-Energy S3 на плате.
+3. Проверь предложенный режим. **Первая установка заменит заводскую программу и разметку.** Старые данные могут стать недоступны. Сохрани нужное заранее. Подтверди запись и не отключай USB до проверки. Если требуется, нажми RESET.
+4. В конструкторе S3 нажми «Подключить». Версия S3.1, объём Flash и PSRAM видны без матрицы. Показание BAT — оценка напряжения с делителя GPIO3, усреднённая по 16 отсчётам. При подключённом USB напряжение на линии возможно и без аккумулятора. По этому числу нельзя установить наличие элемента, процент заряда или окончание зарядки.
+5. Нажми «Тест матрицы». Должна пройти строка `S3 OK 1234`, затем сценарий начнётся сначала. После перезагрузки появляется `S3 OK`. Для первой проверки сценария подойдёт один блок с текстом «ПРИВЕТ». Для Twitch и часов укажи свою сеть 2,4 ГГц. До синхронизации часов запросы HTTPS отложены. Используется встроенное хранилище корневых сертификатов ESP32 и публичный DecAPI без токена Twitch.
+
+## Подключение MAX7219
+
+Работай при снятом питании и вынутом аккумуляторе. Подключай вход IN первого модуля. Для работы по спецификации MAX7219 при 5 В подними уровни DIN, CLK и CS с 3,3 до 5 В через 74AHCT125. Питай буфер от 5 В и соедини входы /OE используемых каналов с GND.
+
+| Контакт IN | Куда подключить |
+| --- | --- |
+| DIN | GPIO11 через буфер |
+| CLK | GPIO12 через буфер |
+| CS / LOAD | GPIO10 через буфер |
+| GND | Общая земля платы, буфера и источника 5 В |
+| VCC | Отдельный стабилизированный источник 5 В для матрицы |
+
+Питание дисплея от одного элемента 18650 требует подходящего повышающего преобразователя. Не подавай 5 В на GPIO или 3V3. Линии USB и GPIO3 оставь свободными от матрицы. Яркость по умолчанию 1 из 15.
+
+## Прошивка, проекты и память
+
+- Сохранены команды Logic 6.3, кириллица, часы, логические блоки, Twitch, пиксельная анимация и один ролик 32×8. Черновик S3 хранится отдельно. При первом открытии редактор может взять копию предыдущего проекта из этого браузера. Для переноса между браузерами используй JSON. Wi-Fi нужно настроить на новой плате отдельно.
+- По USB со скоростью 115200 и переводом строки LF доступны `VERSION`, `BOARD INFO`, `MATRIX TEST`, `STATUS`, `MEM INFO`. Редактор перед записью требует `TENERGY_S3` и `SCRIPT2 LIVE1 VIDEO1 MEM1`.
+- Установщик сверяет SHA-256 файлов, идентификатор чипа 9 и параметры образов, после записи читает MD5 каждого участка. На первой установке используются приложение 0x10000, выбор раздела 0xE000, таблица 0x8000 и загрузчик S3 0x0000. Полного стирания нет. При совпадении загрузчика, таблицы и выбора раздела меняется только приложение. Если при плановом обновлении предложена первая установка, остановись и проверь разметку.
+- Видеофайлы хранятся в LittleFS с меткой spiffs по адресу 0x610000. Форматирование доступно по отдельному подтверждению в редакторе и может стереть файлы этого раздела. Загрузка программы не требует подготовки LittleFS.
+- Для Arduino IDE распакуй скетч целиком. Оставь рядом с INO файлы VideoV63.h и partitions.csv. Выбери ESP32S3 Dev Module, Flash 16 MB, DIO 80 MHz, PSRAM OPI, USB Mode Hardware CDC and JTAG, USB CDC On Boot Enabled, Upload Mode UART0 / Hardware CDC. Пункт меню 16M Flash (3MB APP/9.9MB FATFS) определяет лимит приложения. Итоговую разметку с LittleFS задаёт вложенная таблица CSV.
+
+### Сборка и проверки
+
+```bash
+url=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli core update-index --additional-urls "$url"
+arduino-cli core install esp32:esp32@3.3.12 --additional-urls "$url"
+arduino-cli lib update-index
+arduino-cli lib install MD_MAX72XX@3.5.1 MD_Parola@3.7.7
+bash tools/compile-s3.sh
+python3 tools/package-s3.py
+node tests/test_s3.mjs
+node tests/test_logic_v63.mjs
+```
+
+Команда упаковки заменяет локальный комплект S3 файлами проверенной сборки. Изменения загрузчика, таблицы или выбора раздела потребуют отдельной проверки зафиксированных контрольных сумм. Тесты используют имитатор USB и образы сборки. Для аппаратной проверки нужны сама плата и матрица.
+
+[Схема и примеры LILYGO](https://github.com/Xinyuan-LilyGO/T-Energy-S3) · [Спецификация MAX7219](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX7219-MAX7221.pdf) · [Документация Espressif](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/esptool/flash-modes.html)
+
+---
+
 # Twitch LED Logic v6.3 — эксперимент: видео, память и расчёт размера
 
-**[Открыть v6.3](https://relizdvzd-cmyk.github.io/twitchNother-led/logic-v63.html)** · **[Установщик для классической ESP32 4 МБ](https://relizdvzd-cmyk.github.io/twitchNother-led/updater-v63.html)** · [Исходник](source/Twitch_LED_Logic_v6_3.ino) · [Видео-подсистема](source/VideoV63.h) · [Тесты](tests/test_logic_v63.mjs)
+**[Открыть v6.3](https://ohmyguide.github.io/twitchNother-led/logic-v63.html)** · **[Установщик для классической ESP32 4 МБ](https://ohmyguide.github.io/twitchNother-led/updater-v63.html)** · [Исходник](source/Twitch_LED_Logic_v6_3.ino) · [Видео-подсистема](source/VideoV63.h) · [Тесты](tests/test_logic_v63.mjs)
 
 **Рабочая версия v6.2 сохранена, v6.3 — отдельная экспериментальная ветка.** Прежние блоки, сравнения, сохранение NVS и Wi-Fi остаются без изменений. В новую версию добавлены:
 
@@ -17,7 +73,7 @@
 
 # Twitch LED Logic v6.2 — текущая рабочая версия
 
-**[Открыть текущий конструктор v6.2](https://relizdvzd-cmyk.github.io/twitchNother-led/logic-v62.html)** · **[Безопасное обновление ESP32 v6.2](https://relizdvzd-cmyk.github.io/twitchNother-led/updater-v62.html)** · [Исходник](source/Twitch_LED_Logic_v6_2.ino) · [Тесты](tests/test_logic_v62.mjs)
+**[Открыть текущий конструктор v6.2](https://ohmyguide.github.io/twitchNother-led/logic-v62.html)** · **[Безопасное обновление ESP32 v6.2](https://ohmyguide.github.io/twitchNother-led/updater-v62.html)** · [Исходник](source/Twitch_LED_Logic_v6_2.ino) · [Тесты](tests/test_logic_v62.mjs)
 
 **Статус проекта (7 ноября 2026): v6.2 принята владельцем проекта как новая рабочая версия.** Включает исправленную USB-проверку VERSION, логические блоки и вывод статуса стримера. Автоматические проверки редактора, компиляция прошивки и публикация GitHub Pages прошли успешно. Это не означает независимого испытания на всех моделях плат; область поддержки прежняя — классическая ESP32 4 МБ. Версии v6.1 и v5.5 сохранены как предыдущие.
 
@@ -33,8 +89,8 @@
 
 # Twitch LED Logic v6.1 — сравнение любых значений
 
-**[Открыть Scratch-подобный редактор v6.1](https://relizdvzd-cmyk.github.io/twitchNother-led/logic-v61.html)** ·
-**[Отдельный безопасный USB-обновлятор v6.1 для классической ESP32](https://relizdvzd-cmyk.github.io/twitchNother-led/updater-v61.html)** ·
+**[Открыть Scratch-подобный редактор v6.1](https://ohmyguide.github.io/twitchNother-led/logic-v61.html)** ·
+**[Отдельный безопасный USB-обновлятор v6.1 для классической ESP32](https://ohmyguide.github.io/twitchNother-led/updater-v61.html)** ·
 **[Исходник](source/Twitch_LED_Logic_v6_1.ino)** ·
 **[Предыдущая Logic v6.0](logic-v6.html)** ·
 **[Классическая v5.5](index.html)**.
@@ -66,9 +122,9 @@
 
 # Twitch LED Logic v6 — визуальное программирование в стиле Scratch
 
-**Экспериментальный редактор:** https://relizdvzd-cmyk.github.io/twitchNother-led/logic-v6.html  
-**Отдельный защищённый USB-обновлятор v6.0 (только ESP32 classic 4MB):** https://relizdvzd-cmyk.github.io/twitchNother-led/updater-v6.html  
-**Рабочая классическая версия v5.5:** https://relizdvzd-cmyk.github.io/twitchNother-led/  
+**Экспериментальный редактор:** https://ohmyguide.github.io/twitchNother-led/logic-v6.html  
+**Отдельный защищённый USB-обновлятор v6.0 (только ESP32 classic 4MB):** https://ohmyguide.github.io/twitchNother-led/updater-v6.html  
+**Рабочая классическая версия v5.5:** https://ohmyguide.github.io/twitchNother-led/  
 **Исходник автономного движка:** [source/Twitch_LED_Logic_v6.ino](source/Twitch_LED_Logic_v6.ino)  
 **Автоматическая проверка:** [ci-logic-v6.yml](.github/workflows/ci-logic-v6.yml)
 
@@ -95,8 +151,8 @@
 
 # Twitch Followers LED — конструктор v5.5
 
-**[Открыть конструктор](https://relizdvzd-cmyk.github.io/twitchNother-led/)** ·
-**[Обновить классическую ESP32 до v5.5](https://relizdvzd-cmyk.github.io/twitchNother-led/updater-v55.html)** ·
+**[Открыть конструктор](https://ohmyguide.github.io/twitchNother-led/)** ·
+**[Обновить классическую ESP32 до v5.5](https://ohmyguide.github.io/twitchNother-led/updater-v55.html)** ·
 **[Исходник v5.5](source/Twitch_LED_Builder_ESP32_v5_5.ino)** ·
 **[Пример сценария v5.5 (JSON)](examples/v55-demo-playlist.json)**.
 
@@ -120,8 +176,8 @@
 
 # Twitch Followers LED — конструктор v5.4
 
-**Сайт:** https://relizdvzd-cmyk.github.io/twitchNother-led/  
-**Обновление v5.4:** https://relizdvzd-cmyk.github.io/twitchNother-led/updater-v54.html  
+**Сайт:** https://ohmyguide.github.io/twitchNother-led/  
+**Обновление v5.4:** https://ohmyguide.github.io/twitchNother-led/updater-v54.html  
 **Рабочая контрольная версия:** v5.3 (проверена на физической ESP32); v5.4 прошла CI, испытание на устройстве ожидается.
 
 ## Конструктор v5.4: JOIN
@@ -171,6 +227,6 @@ GitHub Actions компилирует APP и публикует отдельно
 
 ### Важно для проекта
 
-Публичный сайт: https://relizdvzd-cmyk.github.io/twitchNother-led/
+Публичный сайт: https://ohmyguide.github.io/twitchNother-led/
 Код браузерной проверки разметки: `firmware-guard.mjs`. Онлайн-установщик: `updater.html` / `updater.js`. Тесты: `tests/test_update_guard.mjs`.
 MD_Parola/MD_MAX72XX используются в прошивке; Arduino-ESP32 core фиксирован на 3.3.12 для воспроизводимой сборки.

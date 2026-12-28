@@ -1,0 +1,42 @@
+name: T-Energy S3 firmware and installer
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'source/Twitch_LED_S3/**'
+      - 'firmware/s3-1/**'
+      - '*-s3.*'
+      - 'tests/test_s3.mjs'
+      - 'tools/*-s3.*'
+      - '.github/workflows/ci-s3.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check published images, editor and installer
+        run: |
+          node --check updater-s3.mjs
+          node tests/test_logic_v63.mjs
+          node tests/test_s3.mjs
+          unzip -t firmware/s3-1/Twitch_LED_S3.zip
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Compile the S3 sketch and verify the resulting image layout
+        run: |
+          set -euo pipefail
+          url=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls "$url"
+          arduino-cli core install esp32:esp32@3.3.12 --additional-urls "$url"
+          arduino-cli lib update-index
+          arduino-cli lib install MD_MAX72XX@3.5.1 MD_Parola@3.7.7
+          bash tools/compile-s3.sh
+          python3 tools/package-s3.py
+          node tests/test_s3.mjs
