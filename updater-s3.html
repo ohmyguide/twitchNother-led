@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131d">
+<title>Установка по USB · Twitch LED для T-Energy S3</title>
+<link rel="stylesheet" href="./updater-s3.css">
+<script type="module" src="./updater-s3.mjs"></script>
+</head>
+<body>
+<header><nav><a href="./index.html" class="brand"><b>8×32</b> Twitch LED <strong>Logic</strong></a>
+<a href="./logic-s3.html">Конструктор S3 →</a></nav></header>
+<main>
+<section class="hero">
+  <div><small>LILYGO T-ENERGY S3 · 16 МБ</small>
+    <h1>Прошивка по USB</h1>
+    <p>Подключи плату кабелем USB‑C с передачей данных. Матрицу и аккумулятор можно подключить позже. Закрой монитор порта и другие вкладки, которые используют плату.</p></div>
+  <div class="preview"><div id="matrix" aria-label="Пример надписи S3 OK"></div><span>ПРИ ЗАПУСКЕ НА ЭКРАНЕ</span></div>
+</section>
+<div class="steps">
+<section class="card">
+  <h2><i>1</i> Проверь плату</h2>
+  <p id="pkg" role="status">Проверяю файлы прошивки…</p>
+  <div class="actions"><button id="connect" disabled>Найти плату</button>
+    <button id="disconnect" class="secondary" disabled>Отключить</button></div>
+  <p id="device">Выбери порт LILYGO в Chrome или Edge на компьютере. На этом шаге записи во Flash нет.</p>
+  <details id="help"><summary>Порт не появился или нет связи?</summary>
+  <p>Проверь кабель. Зажми BOOT, нажми и отпусти RESET, затем отпусти BOOT. Отметь ручной режим и снова нажми «Найти плату».</p>
+  <label><input id="manual" type="checkbox"> Плата уже в режиме BOOT</label></details>
+</section>
+<section class="card">
+  <h2><i>2</i> <span id="mode">Установи прошивку</span></h2>
+  <p id="notice">После проверки увидишь, какие данные будут записаны. Первая установка заменит заводскую программу и разметку памяти.</p>
+  <label class="confirm"><input type="checkbox" id="ack" disabled><span id="consent">Подтверждаю, что у меня LILYGO T-Energy S3.</span></label>
+  <button id="flash" disabled>Записать по USB</button>
+  <div class="meter"><progress id="progress" max="100" value="0"></progress><output id="pct">0%</output></div>
+</section>
+</div>
+<section class="status card">
+  <div><small>СОСТОЯНИЕ</small><p id="state" role="status" aria-live="polite">Загрузка прошивки…</p></div>
+  <a id="editor" class="button secondary" href="./logic-s3.html#connect">Открыть конструктор S3 →</a>
+</section>
+<details class="info"><summary>Как проверить запуск без матрицы</summary>
+<p>После записи нажми RESET, если плата осталась в BOOT. Перейди в конструктор S3, нажми «Подключить» и выбери порт заново. Должны появиться версия S3.1 и данные памяти. После пайки нажми «Тест матрицы».</p></details>
+<details class="info"><summary>Как подключить MAX7219</summary>
+<p>Обесточь обе платы перед подключением. Используй вход IN на матрице FC‑16. Для трёх сигналов нужен преобразователь уровней с 3,3 до 5 В, например 74AHCT125. Питание матрицы — отдельные стабильные 5 В с общей землёй.</p>
+<table><thead><tr><th>T-Energy S3</th><th>Вход MAX7219</th></tr></thead><tbody>
+<tr><td>GPIO11</td><td>DIN</td></tr><tr><td>GPIO12</td><td>CLK</td></tr><tr><td>GPIO10</td><td>CS / LOAD</td></tr><tr><td>GND и минус источника</td><td>GND</td></tr><tr><td>+5 В от источника</td><td>VCC</td></tr></tbody></table>
+<p>GPIO3 занят измерением напряжения аккумулятора. Держи внешние 5 В подальше от GPIO и вывода 3V3.</p></details>
+<details class="info"><summary>Журнал установки</summary><pre id="log"></pre></details>
+<footer>Logic 6.3 · S3.1 · Без проверки на физической плате<br>
+<a href="./firmware/s3-1/Twitch_LED_S3.zip" download>Скачать скетч Arduino</a> ·
+<a href="https://github.com/ohmyguide/twitchNother-led/tree/main/source/Twitch_LED_S3">Исходный код</a></footer>
+</main>
+</body></html>

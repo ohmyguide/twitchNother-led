@@ -1,0 +1,43 @@
+{
+  "version": "6.3-S3.1",
+  "chip": "ESP32-S3",
+  "flash": 16777216,
+  "psram": 8388608,
+  "target": "LILYGO T-Energy S3",
+  "hardware_tested": false,
+  "parts": {
+    "bootloader": {
+      "file": "bootloader.bin",
+      "offset": 0,
+      "size": 18720,
+      "sha256": "bc046d31a3f9afffe952e2add427e0dc94a16f9344b28a274706bdf5fd8b1036",
+      "md5": "e57842711bcf3f2b0e76f56d5ad868ba"
+    },
+    "partitions": {
+      "file": "partitions.bin",
+      "offset": 32768,
+      "size": 3072,
+      "sha256": "9449a7020364b6a821261c8962f7683850809e13a8cd6c31dde7fe53308126b5",
+      "md5": "ed52a0ee48bd692d02c05f55e9d3b317"
+    },
+    "boot_app0": {
+      "file": "boot_app0.bin",
+      "offset": 57344,
+      "size": 8192,
+      "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0",
+      "md5": "e6327541e2dc394ca2c3b3280ac0f39f"
+    },
+    "app": {
+      "file": "app.bin",
+      "offset": 65536,
+      "size": 1210608,
+      "sha256": "0b47b478378a07e21991b6994a8aa10b1173dede8b0d80a4f425e69065f76ec6",
+      "md5": "afabcdf2ac8c84a9d5889b1ff8d61082"
+    }
+  },
+  "source_sha256": {
+    "Twitch_LED_S3.ino": "cad6ac772c102936db94e629ed5bb0d7107794c9eac29eecfdcd0a38af5e2b66",
+    "VideoV63.h": "905a58f85a445eddbf3af50b3e4f993f604103a1e9ec250675bf3fa0bec6f12f",
+    "partitions.csv": "7e68fbaf38f3f24ea4e21f7e26e70164c9701c7517cadc2068e0d5cbb79ede6e"
+  }
+}
